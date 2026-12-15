@@ -15,7 +15,7 @@ import {
   type ShareFormat,
   type ShareWin,
 } from "../lib/shareWin";
-import { LOGO_BLOCKS, PAPER as LOGO_PAPER, PIXELS } from "./Logo";
+import { LOGO_BLOCKS, LOGO_GRID, LOGO_INSET, PAPER as LOGO_PAPER } from "./Logo";
 
 const BG = "#0c0a12";
 const PAPER = "#f0eee8";
@@ -110,16 +110,17 @@ function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: numb
 
 /** The pixel F; `letter` recolours its paper parts (the QR code's cream, on its tile). */
 function drawLogo(ctx: Ctx, x: number, y: number, size: number, letter = LOGO_PAPER) {
-  const u = size / 32;
+  const u = size / LOGO_GRID;
   const colour = (c: string) => (c === LOGO_PAPER ? letter : c);
   for (const [bx, by, bw, bh, c] of LOGO_BLOCKS) {
     ctx.fillStyle = colour(c);
     ctx.fillRect(x + bx * u, y + by * u, bw * u, bh * u);
   }
-  for (const [px, py, c] of PIXELS) {
-    ctx.fillStyle = colour(c);
-    ctx.fillRect(x + px * u, y + py * u, 2 * u, 2 * u);
-  }
+}
+
+/** The x at which to draw a logo of `size` so that its letter, not its box, starts at `left`. */
+function logoX(left: number, size: number) {
+  return left - LOGO_INSET * (size / LOGO_GRID);
 }
 
 /**
@@ -249,7 +250,7 @@ export async function drawShareCard(
   // top: the logo and the word, the date
   const logo = (format === "story" ? 40 : 34) * k;
   const top = f.padY;
-  drawLogo(ctx, f.padX - 4 * (logo / 32), top, logo);
+  drawLogo(ctx, logoX(f.padX, logo), top, logo);
   setFont(ctx, 700, (format === "story" ? 24 : 20) * k, DISPLAY, 0.14);
   ctx.fillStyle = PAPER;
   ctx.textBaseline = "middle";
