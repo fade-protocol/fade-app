@@ -15,11 +15,22 @@ allowBuilds:
 # long enough for a compromised or broken release to be found and pulled.
 minimumReleaseAge: 10080
 
-# Transitive pins for advisories. jayson (through @solana/web3.js v1, which
-# Reown's Solana adapter requires) uses uuid's v4 only; 11.1.1 closes the
-# v3/v5/v6 buffer bounds advisory and keeps v4's API.
+# Transitive pins for advisories.
 overrides:
-  "jayson>uuid": "11.1.1"
+  # @solana/web3.js v1 (which Reown's Solana adapter requires) uses only
+  # jayson's browser client, whose request/response code is unchanged in 5.0.0.
+  # 5.0.0 generates request ids with crypto.randomUUID instead of uuid and drops
+  # its server-side dependencies, stream-json (its streaming request parser) and
+  # uuid among them, so neither stays in the tree.
+  "@solana/web3.js>jayson": "5.0.0"
+  # axios (through Reown's Coinbase account SDK) follows redirects with
+  # follow-redirects; 1.16.2 stops custom credential headers from following a
+  # redirect to another host. Same minor, no API change.
+  "axios>follow-redirects": "1.16.2"
+  # zod before 4.6.6 can exhaust memory on an oversized array
+  # (GHSA-mrhx-c7xc-m3w5), with no 3.x fix. Reown's wallet (its iframe
+  # messages), Coinbase's SDK and x402 only use the API that 4.x keeps.
+  "zod": "4.6.7"
   # ws before 7.5.15 and 8.23.2: GHSA-37g9-w4hg-h9qr (the pong it sends for
   # every ping, buffered without bound), GHSA-rx28-c24h-x234 and
   # GHSA-w7p6-25gg-jppr. Each override names the package that pins the old ws,
