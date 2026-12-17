@@ -20,3 +20,14 @@ minimumReleaseAge: 10080
 # v3/v5/v6 buffer bounds advisory and keeps v4's API.
 overrides:
   "jayson>uuid": "11.1.1"
+  # ws before 7.5.15 and 8.23.2: GHSA-37g9-w4hg-h9qr (the pong it sends for
+  # every ping, buffered without bound), GHSA-rx28-c24h-x234 and
+  # GHSA-w7p6-25gg-jppr. Each override names the package that pins the old ws,
+  # in its own major: jayson and WalletConnect's websocket connection on 7.x,
+  # viem on 8.x. Same majors, no API change.
+  "jayson>ws": "7.5.15"
+  "@walletconnect/jsonrpc-ws-connection>ws": "7.5.15"
+  "viem>ws": "8.23.2"
+  # semver before 7.8.6 has a ReDoS in range parsing (GHSA-rfgr-cjwv-66j6);
+  # Reown AppKit pins 7.7.2. Same major, no API change.
+  "@reown/appkit>semver": "7.8.6"
